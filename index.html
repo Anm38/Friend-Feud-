@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friend Feud - رعب</title>
+    <style>
+        body { background-color: #000; color: white; font-family: 'Arial', sans-serif; text-align: center; margin: 0; padding: 10px; overflow-x: hidden; }
+        .container { max-width: 100%; margin: auto; }
+        h1 { color: #ff0000; font-size: 1.2rem; margin: 10px 0; background: #1a1a1a; padding: 10px; border-radius: 5px; }
+        .scoreboard { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
+        .team-box { flex: 1; padding: 10px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; border: 2px solid #333; }
+        .team1 { background: #004080; } .team2 { background: #4b0082; }
+        .active { border-color: #f1c40f; box-shadow: 0 0 10px #f1c40f; }
+        .grid { display: grid; grid-template-columns: 1fr; gap: 5px; }
+        .answer-slot { background: #222; padding: 12px; border: 1px solid #444; border-radius: 5px; display: flex; justify-content: space-between; font-size: 0.9rem; min-height: 20px; }
+        .revealed { background: #1e8449 !important; border-color: #fff; }
+        .strikes { color: #f00; font-size: 3rem; font-weight: bold; height: 50px; line-height: 50px; margin: 5px 0; }
+        .input-area { position: sticky; bottom: 0; background: #000; padding: 15px 0; display: flex; gap: 5px; }
+        input { flex: 2; padding: 12px; font-size: 1rem; border-radius: 5px; border: none; }
+        button { flex: 1; background: #e67e22; color: white; border: none; border-radius: 5px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>شنو الشي اللي تخاف تسمعه بليل وأنت بروحك بالبيت؟</h1>
+    <div class="scoreboard">
+        <div id="t1" class="team-box team1 active">فريق 1: <span id="s1">0</span></div>
+        <div id="t2" class="team-box team2">فريق 2: <span id="s2">0</span></div>
+    </div>
+    <div id="strikeDisp" class="strikes"></div>
+    <div class="grid" id="board"></div>
+    <div class="input-area">
+        <input type="text" id="ansInp" placeholder="الإجابة..." autocomplete="off">
+        <button onclick="check()">إرسال</button>
+    </div>
+</div>
+<script>
+    const data = [
+        {m: "صوت خطواط", s: ["مشي", "خطوات", "احد يمشي", "رجل"], p: 40},
+        {m: "طق الباب", s: ["طرق", "احد يطق", "باب"], p: 35},
+        {m: "ضحكة طفل", s: ["ياهل يضحك", "صوت ياهل", "ضحك"], p: 30},
+        {m: "صوت اسمك", s: ["يناديني", "اسمي"], p: 25},
+        {m: "تحرك أثاث", s: ["شي طاح", "كرسي", "طاوله"], p: 20},
+        {m: "تكسر زجاج", s: ["قزاز", "كلاص"], p: 15},
+        {m: "فتح الباب", s: ["قفل", "سحب"], p: 10},
+        {m: "نفس وراك", s: ["نفس", "هوا"], p: 5},
+        {m: "صراخ", s: ["صرخة", "صيحة"], p: 3},
+        {m: "بكاء", s: ["بجي", "يبجي"], p: 2}
+    ];
+    let sc1 = 0, sc2 = 0, curP = 0, x = 0, team = 1, found = 0, steal = false;
+    const board = document.getElementById('board');
+    data.forEach((item, i) => {
+        board.innerHTML += `<div class="answer-slot" id="sl-${i}"><span>${i+1} - </span><span>.......</span></div>`;
+    });
+    function check() {
+        const v = document.getElementById('ansInp').value.trim();
+        document.getElementById('ansInp').value = "";
+        let idx = data.findIndex(item => (v === item.m || item.s.some(s => v.includes(s))) && !document.getElementById('sl-'+data.indexOf(item)).classList.contains('revealed'));
+        if (idx !== -1) {
+            const sl = document.getElementById('sl-'+idx);
+            sl.innerHTML = `<span>${data[idx].m}</span> <span>${data[idx].p}</span>`;
+            sl.classList.add('revealed');
+            curP += data[idx].p; found++;
+            if (steal) end(team);
+        } else {
+            x++; document.getElementById('strikeDisp').innerText = "X".repeat(x);
+            if (x >= 3 && !steal) {
+                steal = true; team = team === 1 ? 2 : 1; x = 0;
+                document.getElementById('t1').classList.toggle('active');
+                document.getElementById('t2').classList.toggle('active');
+                alert("فرصة السرقة للفريق الخصم!");
+            } else if (steal) { end(team === 1 ? 2 : 1); }
+        }
+        if (found === 10) end(team);
+    }
+    function end(w) {
+        if (w === 1) sc1 += curP; else sc2 += curP;
+        alert("فاز فريق " + w + " بـ " + curP + " نقطة");
+        location.reload();
+    }
+</script>
+</body>
+</html>
